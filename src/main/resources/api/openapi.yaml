@@ -1,0 +1,389 @@
+openapi: 3.0.3
+info:
+  title: ERP Healthcare Tunisie API - Noyau Clinique
+  description: API pour la gestion du cœur clinique avec pagination enveloppée.
+  version: 1.0.0
+servers:
+  - url: /api/v1
+tags:
+  - name: Patients
+  - name: RDV
+  - name: Consultations
+  - name: Admissions
+  - name: Ressources
+
+components:
+  parameters:
+    Page:
+      name: page
+      in: query
+      description: Numéro de la page (0-based)
+      schema:
+        type: integer
+        default: 0
+    Size:
+      name: size
+      in: query
+      description: Taille de la page
+      schema:
+        type: integer
+        default: 20
+    Sort:
+      name: sort
+      in: query
+      description: Tri (ex. "nom,asc")
+      schema:
+        type: string
+
+  schemas:
+    # Enums
+    SpecialiteMedicale:
+      type: string
+      enum: [GENERALISTE, CARDIOLOGIE, RADIOLOGIE, DENTISTERIE, ANESTHESIE, PEDIATRIE, GYNECOLOGIE, CHIRURGIE]
+
+    # Core entities
+    Patient:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        cin: {type: string}
+        nom: {type: string}
+        prenom: {type: string}
+        dateNaissance: {type: string, format: date}
+        regimeCNAM: {type: string}
+        identifiantLabes: {type: string}
+
+    PatientInput:
+      type: object
+      required: [cin, nom, prenom]
+      properties:
+        cin: {type: string}
+        nom: {type: string}
+        prenom: {type: string}
+        dateNaissance: {type: string, format: date}
+        regimeCNAM: {type: string}
+
+    RDV:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        patientId: {type: string, format: uuid}
+        doctorId: {type: string, format: uuid}
+        dateHeure: {type: string, format: date-time}
+        motif: {type: string}
+        statut:
+          type: string
+          enum: [CONFIRME, ANNULE, EN_ATTENTE, TERMINE]
+
+    RDVInput:
+      type: object
+      required: [patientId, dateHeure, doctorId]
+      properties:
+        patientId: {type: string, format: uuid}
+        doctorId: {type: string, format: uuid}
+        dateHeure: {type: string, format: date-time}
+        motif: {type: string}
+
+    Consultation:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        patientId: {type: string, format: uuid}
+        doctorId: {type: string, format: uuid}
+        date: {type: string, format: date-time}
+        observations: {type: string}
+        diagnostic: {type: string}
+        prescriptionText: {type: string}
+
+    ConsultationInput:
+      type: object
+      required: [patientId, doctorId]
+      properties:
+        patientId: {type: string, format: uuid}
+        doctorId: {type: string, format: uuid}
+        observations: {type: string}
+        diagnostic: {type: string}
+        prescriptionText: {type: string}
+
+    Admission:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        patientId: {type: string, format: uuid}
+        roomId: {type: string, format: uuid}
+        dateEntree: {type: string, format: date-time}
+        dateSortiePrevue: {type: string, format: date-time}
+        motif: {type: string}
+        statut:
+          type: string
+          enum: [EN_COURS, TERMINE, TRANSFERE]
+
+    AdmissionInput:
+      type: object
+      required: [patientId, roomId]
+      properties:
+        patientId: {type: string, format: uuid}
+        roomId: {type: string, format: uuid}
+        motif: {type: string}
+        dateSortiePrevue: {type: string, format: date-time}
+
+    Doctor:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        nom: {type: string}
+        prenom: {type: string}
+        specialite: { $ref: '#/components/schemas/SpecialiteMedicale' }
+        matricule: {type: string}
+        actif: {type: boolean}
+
+    Room:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        numero: {type: string}
+        type:
+          type: string
+          enum: [CONSULTATION, BLOC, HOSPITALISATION, REANIMATION]
+        occupee: {type: boolean}
+        capacite: {type: integer}
+
+    # Paginated envelopes
+    PagePatient:
+      type: object
+      properties:
+        content:
+          type: array
+          items: { $ref: '#/components/schemas/Patient' }
+        page: { type: integer }
+        size: { type: integer }
+        totalElements: { type: integer, format: int64 }
+        totalPages: { type: integer }
+
+    PageRDV:
+      type: object
+      properties:
+        content:
+          type: array
+          items: { $ref: '#/components/schemas/RDV' }
+        page: { type: integer }
+        size: { type: integer }
+        totalElements: { type: integer, format: int64 }
+        totalPages: { type: integer }
+
+    PageConsultation:
+      type: object
+      properties:
+        content:
+          type: array
+          items: { $ref: '#/components/schemas/Consultation' }
+        page: { type: integer }
+        size: { type: integer }
+        totalElements: { type: integer, format: int64 }
+        totalPages: { type: integer }
+
+    PageAdmission:
+      type: object
+      properties:
+        content:
+          type: array
+          items: { $ref: '#/components/schemas/Admission' }
+        page: { type: integer }
+        size: { type: integer }
+        totalElements: { type: integer, format: int64 }
+        totalPages: { type: integer }
+
+    PageDoctor:
+      type: object
+      properties:
+        content:
+          type: array
+          items: { $ref: '#/components/schemas/Doctor' }
+        page: { type: integer }
+        size: { type: integer }
+        totalElements: { type: integer, format: int64 }
+        totalPages: { type: integer }
+
+    PageRoom:
+      type: object
+      properties:
+        content:
+          type: array
+          items: { $ref: '#/components/schemas/Room' }
+        page: { type: integer }
+        size: { type: integer }
+        totalElements: { type: integer, format: int64 }
+        totalPages: { type: integer }
+
+paths:
+  /patients:
+    get:
+      tags: [Patients]
+      summary: Liste paginée des patients
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - $ref: '#/components/parameters/Sort'
+        - name: query
+          in: query
+          description: Recherche par nom, prénom ou CIN
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Liste récupérée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagePatient'
+    post:
+      tags: [Patients]
+      summary: Créer un patient
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatientInput'
+      responses:
+        '201':
+          description: Patient créé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Patient'
+
+  /rdv:
+    get:
+      tags: [RDV]
+      summary: Liste paginée des RDV
+      parameters:
+        - name: date
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Liste des RDV
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageRDV'
+    post:
+      tags: [RDV]
+      summary: Créer un rendez-vous
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RDVInput'
+      responses:
+        '201':
+          description: RDV créé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RDV'
+
+  /consultations:
+    get:
+      tags: [Consultations]
+      summary: Historique paginé des consultations
+      parameters:
+        - name: patientId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Liste des consultations
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageConsultation'
+    post:
+      tags: [Consultations]
+      summary: Enregistrer une nouvelle consultation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsultationInput'
+      responses:
+        '201':
+          description: Consultation enregistrée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Consultation'
+
+  /admissions:
+    get:
+      tags: [Admissions]
+      summary: Liste paginée des admissions
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Liste des hospitalisations
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageAdmission'
+    post:
+      tags: [Admissions]
+      summary: Admettre un patient
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdmissionInput'
+      responses:
+        '201':
+          description: Admission créée
+
+  /doctors:
+    get:
+      tags: [Ressources]
+      summary: Liste paginée des médecins
+      parameters:
+        - name: specialite
+          in: query
+          schema:
+            $ref: '#/components/schemas/SpecialiteMedicale'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Liste des médecins
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageDoctor'
+
+  /rooms:
+    get:
+      tags: [Ressources]
+      summary: Liste paginée des chambres
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Liste des chambres
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageRoom'
