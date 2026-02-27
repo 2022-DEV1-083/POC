@@ -1,0 +1,164 @@
+<div class="p-8 max-w-7xl mx-auto">
+  <div class="mb-10">
+    <h1 class="text-3xl font-bold text-gray-800">Tableau de Bord</h1>
+    <p class="text-gray-500 mt-2">Bienvenue sur votre espace de gestion Clinique Pro.</p>
+  </div>
+
+  <!-- Stats Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
+      <div class="bg-blue-50 p-3 rounded-xl text-blue-600">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+        </svg>
+      </div>
+      <div>
+        <p class="text-xs font-medium text-gray-500">Patients Actifs</p>
+        <p class="text-2xl font-bold text-gray-800">{{ totalPatients }}</p>
+      </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
+      <div class="bg-green-50 p-3 rounded-xl text-green-600">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <div>
+        <p class="text-xs font-medium text-gray-500">Recettes (TND)</p>
+        <p class="text-2xl font-bold text-gray-800">12,450</p>
+      </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
+      <div class="bg-purple-50 p-3 rounded-xl text-purple-600">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+      </div>
+      <div>
+        <p class="text-xs font-medium text-gray-500">Dossiers Médicaux</p>
+        <p class="text-2xl font-bold text-gray-800">85%</p>
+      </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
+      <div class="bg-red-50 p-3 rounded-xl text-red-600">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.628.285a2 2 0 01-1.963 0l-.628-.285a6 6 0 00-3.86-.517l-2.387.477a2 2 0 00-1.022.547l-1.16 2.32a2 2 0 001.789 2.894h15.684a2 2 0 001.789-2.894l-1.16-2.32z" />
+        </svg>
+      </div>
+      <div>
+        <p class="text-xs font-medium text-gray-500">Alertes Stock</p>
+        <p class="text-2xl font-bold text-gray-800">{{ lowStockCount }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clinical & Financial Charts Simulation -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 mb-10">
+    <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
+      <h3 class="text-lg font-bold text-gray-800 mb-6">Activité Clinique (RDV / Semaine)</h3>
+      <div class="h-64 flex items-end gap-4 px-4">
+        <div class="flex-1 bg-blue-100 rounded-t-lg h-32 hover:bg-blue-600 transition-all cursor-pointer relative group">
+          <span class="absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-[10px] px-2 py-1 rounded opacity-0 group-hover:opacity-100">12</span>
+        </div>
+        <div class="flex-1 bg-blue-100 rounded-t-lg h-48 hover:bg-blue-600 transition-all cursor-pointer relative group">
+          <span class="absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-[10px] px-2 py-1 rounded opacity-0 group-hover:opacity-100">18</span>
+        </div>
+        <div class="flex-1 bg-blue-100 rounded-t-lg h-24 hover:bg-blue-600 transition-all cursor-pointer relative group">
+          <span class="absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-[10px] px-2 py-1 rounded opacity-0 group-hover:opacity-100">8</span>
+        </div>
+        <div class="flex-1 bg-blue-600 rounded-t-lg h-56 relative group">
+          <span class="absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-[10px] px-2 py-1 rounded">24</span>
+        </div>
+        <div class="flex-1 bg-blue-100 rounded-t-lg h-40 hover:bg-blue-600 transition-all cursor-pointer relative group">
+          <span class="absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-[10px] px-2 py-1 rounded opacity-0 group-hover:opacity-100">15</span>
+        </div>
+        <div class="flex-1 bg-blue-100 rounded-t-lg h-36 hover:bg-blue-600 transition-all cursor-pointer relative group">
+          <span class="absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-[10px] px-2 py-1 rounded opacity-0 group-hover:opacity-100">14</span>
+        </div>
+        <div class="flex-1 bg-blue-100 rounded-t-lg h-20 hover:bg-blue-600 transition-all cursor-pointer relative group">
+          <span class="absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-[10px] px-2 py-1 rounded opacity-0 group-hover:opacity-100">6</span>
+        </div>
+      </div>
+      <div class="flex justify-between mt-4 text-[10px] text-gray-400 font-bold uppercase tracking-widest px-2">
+        <span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span>
+      </div>
+    </div>
+
+    <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
+      <h3 class="text-lg font-bold text-gray-800 mb-6">Répartition par Spécialité</h3>
+      <div class="space-y-4">
+        <div>
+          <div class="flex justify-between text-xs mb-1 font-bold">
+            <span class="text-gray-600">Généraliste</span>
+            <span class="text-blue-600">42%</span>
+          </div>
+          <div class="w-full bg-gray-100 rounded-full h-2">
+            <div class="bg-blue-600 h-2 rounded-full" style="width: 42%"></div>
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1 font-bold">
+            <span class="text-gray-600">Cardiologie</span>
+            <span class="text-red-600">28%</span>
+          </div>
+          <div class="w-full bg-gray-100 rounded-full h-2">
+            <div class="bg-red-600 h-2 rounded-full" style="width: 28%"></div>
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1 font-bold">
+            <span class="text-gray-600">Pédiatrie</span>
+            <span class="text-green-600">15%</span>
+          </div>
+          <div class="w-full bg-gray-100 rounded-full h-2">
+            <div class="bg-green-600 h-2 rounded-full" style="width: 15%"></div>
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1 font-bold">
+            <span class="text-gray-600">Autres</span>
+            <span class="text-gray-400">15%</span>
+          </div>
+          <div class="w-full bg-gray-100 rounded-full h-2">
+            <div class="bg-gray-300 h-2 rounded-full" style="width: 15%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
+    <h2 class="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+      </svg>
+      Accès Rapides
+    </h2>
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+      <a routerLink="/patients" class="flex flex-col items-center p-4 rounded-xl border border-gray-100 hover:border-blue-200 hover:bg-blue-50 transition-all group">
+        <span class="text-2xl mb-2 group-hover:scale-110 transition-transform">👤</span>
+        <span class="text-sm font-medium text-gray-600 group-hover:text-blue-600">Patients</span>
+      </a>
+      <a routerLink="/rdv" class="flex flex-col items-center p-4 rounded-xl border border-gray-100 hover:border-blue-200 hover:bg-blue-50 transition-all group">
+        <span class="text-2xl mb-2 group-hover:scale-110 transition-transform">📅</span>
+        <span class="text-sm font-medium text-gray-600 group-hover:text-blue-600">Rendez-vous</span>
+      </a>
+      <a routerLink="/stock" class="flex flex-col items-center p-4 rounded-xl border border-gray-100 hover:border-blue-200 hover:bg-blue-50 transition-all group">
+        <span class="text-2xl mb-2 group-hover:scale-110 transition-transform">📦</span>
+        <span class="text-sm font-medium text-gray-600 group-hover:text-blue-600">Stock</span>
+      </a>
+      <a routerLink="/facturation" class="flex flex-col items-center p-4 rounded-xl border border-gray-100 hover:border-blue-200 hover:bg-blue-50 transition-all group">
+        <span class="text-2xl mb-2 group-hover:scale-110 transition-transform">💰</span>
+        <span class="text-sm font-medium text-gray-600 group-hover:text-blue-600">Facturation</span>
+      </a>
+      <a routerLink="/personnel" class="flex flex-col items-center p-4 rounded-xl border border-gray-100 hover:border-blue-200 hover:bg-blue-50 transition-all group">
+        <span class="text-2xl mb-2 group-hover:scale-110 transition-transform">👨‍⚕️</span>
+        <span class="text-sm font-medium text-gray-600 group-hover:text-blue-600">Personnel</span>
+      </a>
+    </div>
+  </div>
+</div>

@@ -5,13 +5,14 @@ import org.vv.healthcare.domain.model.Patient;
 import org.vv.healthcare.domain.port.out.PatientPort;
 import org.vv.healthcare.infrastructure.adapter.out.persistence.entity.PatientEntity;
 import org.vv.healthcare.infrastructure.adapter.out.persistence.repository.PatientJpaRepository;
+import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
-
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+@Primary
 @Component
 @RequiredArgsConstructor
 public class PatientPersistenceAdapter implements PatientPort {

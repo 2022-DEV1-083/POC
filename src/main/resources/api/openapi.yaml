@@ -11,6 +11,13 @@ tags:
   - name: Consultations
   - name: Admissions
   - name: Ressources
+  - name: Pharmacie
+  - name: Stock
+  - name: Facturation
+  - name: Personnel
+  - name: Maintenance
+  - name: Services
+  - name: Urgences
 
 components:
   parameters:
@@ -52,6 +59,10 @@ components:
         dateNaissance: {type: string, format: date}
         regimeCNAM: {type: string}
         identifiantLabes: {type: string}
+        identifiantUnique: {type: string}
+        antecedents: {type: string}
+        allergies: {type: string}
+        groupeSanguin: {type: string}
 
     PatientInput:
       type: object
@@ -62,6 +73,9 @@ components:
         prenom: {type: string}
         dateNaissance: {type: string, format: date}
         regimeCNAM: {type: string}
+        antecedents: {type: string}
+        allergies: {type: string}
+        groupeSanguin: {type: string}
 
     RDV:
       type: object
@@ -94,6 +108,10 @@ components:
         observations: {type: string}
         diagnostic: {type: string}
         prescriptionText: {type: string}
+        poids: {type: number}
+        tension: {type: string}
+        temperature: {type: number}
+        frequenceCardiaque: {type: integer}
 
     ConsultationInput:
       type: object
@@ -104,6 +122,10 @@ components:
         observations: {type: string}
         diagnostic: {type: string}
         prescriptionText: {type: string}
+        poids: {type: number}
+        tension: {type: string}
+        temperature: {type: number}
+        frequenceCardiaque: {type: integer}
 
     Admission:
       type: object
@@ -144,9 +166,81 @@ components:
         numero: {type: string}
         type:
           type: string
-          enum: [CONSULTATION, BLOC, HOSPITALISATION, REANIMATION]
+          enum: [CONSULTATION, BLOC, HOSPITALISATION, REANIMATION, URGENCE]
         occupee: {type: boolean}
         capacite: {type: integer}
+
+    # New Schemas
+    TarificationActe:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        codeNGAP: {type: string}
+        libelle: {type: string}
+        prix: {type: number}
+        categorie: {type: string}
+
+    Prescription:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        patientId: {type: string, format: uuid}
+        doctorId: {type: string, format: uuid}
+        date: {type: string, format: date-time}
+        lignes:
+          type: array
+          items:
+            type: object
+            properties:
+              medicamentId: {type: string, format: uuid}
+              posologie: {type: string}
+              duree: {type: string}
+
+    StockItem:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        code: {type: string}
+        nom: {type: string}
+        categorie: {type: string, enum: [MEDICAMENT, APPAREIL, CONSOMMABLE]}
+        quantite: {type: number, format: double}
+        seuilAlerte: {type: number, format: double}
+        emplacement: {type: string}
+
+    Invoice:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        patientId: {type: string, format: uuid}
+        date: {type: string, format: date-time}
+        montantTotal: {type: number, format: double}
+        statut: {type: string, enum: [EN_ATTENTE, PAYE, ANNULE]}
+        details:
+          type: array
+          items:
+            type: object
+            properties:
+              description: {type: string}
+              montant: {type: number, format: double}
+
+    Personnel:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        code: {type: string}
+        nom: {type: string}
+        prenom: {type: string}
+        role: {type: string, enum: [MEDECIN, INFIRMIER, ADMINISTRATIF, MAINTENANCE, NETTOYAGE]}
+        departement: {type: string}
+
+    MaintenanceTask:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        appareilId: {type: string, format: uuid}
+        description: {type: string}
+        datePrevue: {type: string, format: date}
+        statut: {type: string, enum: [PLANIFIE, EN_COURS, TERMINE]}
 
     # Paginated envelopes
     PagePatient:
@@ -252,6 +346,27 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Patient'
+
+  /patients/{id}:
+    get:
+      tags: [Patients]
+      summary: Récupérer un patient par son ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Patient trouvé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Patient'
+        '404':
+          description: Patient non trouvé
 
   /rdv:
     get:
@@ -387,3 +502,158 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PageRoom'
+
+  /pharmacie/prescriptions:
+    get:
+      tags: [Pharmacie]
+      summary: Liste des prescriptions
+      parameters:
+        - name: patientId
+          in: query
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Liste des prescriptions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Prescription'
+    post:
+      tags: [Pharmacie]
+      summary: Créer une ordonnance
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Prescription'
+      responses:
+        '201':
+          description: Ordonnance créée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Prescription'
+
+  /stock:
+    get:
+      tags: [Stock]
+      summary: Consulter l'état du stock
+      responses:
+        '200':
+          description: État du stock
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StockItem'
+    post:
+      tags: [Stock]
+      summary: Ajouter un article au stock
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockItem'
+      responses:
+        '201':
+          description: Article ajouté
+
+  /facturation/factures:
+    get:
+      tags: [Facturation]
+      summary: Liste des factures d'un patient
+      parameters:
+        - name: patientId
+          in: query
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Liste des factures
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Invoice'
+    post:
+      tags: [Facturation]
+      summary: Générer une facture
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Invoice'
+      responses:
+        '201':
+          description: Facture générée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+
+  /personnel:
+    get:
+      tags: [Personnel]
+      summary: Liste du personnel
+      parameters:
+        - name: role
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Liste du personnel
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Personnel'
+    post:
+      tags: [Personnel]
+      summary: Enregistrer un nouveau personnel
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Personnel'
+      responses:
+        '201':
+          description: Personnel enregistré
+
+  /maintenance/taches:
+    get:
+      tags: [Maintenance]
+      summary: Liste des tâches de maintenance
+      responses:
+        '200':
+          description: Liste des tâches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MaintenanceTask'
+    post:
+      tags: [Maintenance]
+      summary: Créer une tâche de maintenance
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MaintenanceTask'
+      responses:
+        '201':
+          description: Tâche créée

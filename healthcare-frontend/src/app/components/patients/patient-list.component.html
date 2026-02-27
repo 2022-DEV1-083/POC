@@ -1,0 +1,330 @@
+<div class="p-6 max-w-7xl mx-auto">
+  <div class="flex justify-between items-center mb-8">
+    <h2 class="text-3xl font-bold text-gray-800">Gestion des Patients</h2>
+    <button (click)="showCreateForm = !showCreateForm" 
+            [class]="showCreateForm ? 'bg-gray-500 hover:bg-gray-600' : 'bg-blue-600 hover:bg-blue-700'"
+            class="px-4 py-2 text-white rounded-lg shadow-sm transition-colors duration-200 flex items-center gap-2">
+      <svg *ngIf="!showCreateForm" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+        <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
+      </svg>
+      {{ showCreateForm ? 'Annuler' : 'Nouveau Patient' }}
+    </button>
+  </div>
+  
+  <!-- Formulaire de création -->
+  <div *ngIf="showCreateForm" class="bg-white rounded-xl shadow-md p-6 mb-8 border border-gray-100 animate-in fade-in duration-300">
+    <h3 class="text-xl font-semibold mb-6 text-gray-700">Enregistrer un nouveau patient (Format Tunisien)</h3>
+    <form (ngSubmit)="savePatient()" #patientForm="ngForm" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="space-y-1">
+        <label class="text-sm font-medium text-gray-600">CIN (8 chiffres)</label>
+        <input [(ngModel)]="newPatient.cin" name="cin" required pattern="[0-9]{8}" maxlength="8"
+               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+               placeholder="Ex: 08765432">
+      </div>
+      
+      <div class="space-y-1">
+        <label class="text-sm font-medium text-gray-600">Nom</label>
+        <input [(ngModel)]="newPatient.nom" name="nom" required
+               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+               placeholder="Nom de famille">
+      </div>
+
+      <div class="space-y-1">
+        <label class="text-sm font-medium text-gray-600">Prénom</label>
+        <input [(ngModel)]="newPatient.prenom" name="prenom" required
+               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+               placeholder="Prénom">
+      </div>
+
+      <div class="space-y-1">
+        <label class="text-sm font-medium text-gray-600">Date de Naissance</label>
+        <input [(ngModel)]="newPatient.dateNaissance" name="dateNaissance" type="date"
+               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all">
+      </div>
+
+      <div class="space-y-1">
+        <label class="text-sm font-medium text-gray-600">Régime CNAM</label>
+        <select [(ngModel)]="newPatient.regimeCNAM" name="regimeCNAM"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all">
+          <option value="FILIERE_PUBLIQUE">Filière Publique</option>
+          <option value="FILIERE_PRIVEE">Filière Privée</option>
+          <option value="SYSTEME_REBOURSEMENT">Système de Remboursement</option>
+        </select>
+      </div>
+
+      <div class="space-y-1">
+        <label class="text-sm font-medium text-gray-600">Groupe Sanguin</label>
+        <select [(ngModel)]="newPatient.groupeSanguin" name="groupeSanguin"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-all">
+          <option value="">-- Choisir --</option>
+          <option value="A+">A+</option>
+          <option value="A-">A-</option>
+          <option value="B+">B+</option>
+          <option value="B-">B-</option>
+          <option value="AB+">AB+</option>
+          <option value="AB-">AB-</option>
+          <option value="O+">O+</option>
+          <option value="O-">O-</option>
+        </select>
+      </div>
+
+      <div class="space-y-1 md:col-span-2">
+        <label class="text-sm font-medium text-gray-600">Allergies connues</label>
+        <input [(ngModel)]="newPatient.allergies" name="allergies"
+               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+               placeholder="Pénicilline, Pollen, etc.">
+      </div>
+
+      <div class="space-y-1 md:col-span-4">
+        <label class="text-sm font-medium text-gray-600">Antécédents médicaux</label>
+        <textarea [(ngModel)]="newPatient.antecedents" name="antecedents" rows="2"
+                  class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                  placeholder="Diabète, Hypertension, Opérations précédentes..."></textarea>
+      </div>
+
+      <div class="md:col-span-4 flex justify-end">
+        <button type="submit" [disabled]="patientForm.invalid"
+                class="bg-green-600 hover:bg-green-700 text-white px-8 py-2 rounded-lg font-bold shadow-lg transition-all disabled:opacity-50">
+          Enregistrer le Patient
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Recherche et Table -->
+  <div class="bg-white rounded-xl shadow-md overflow-hidden border border-gray-100">
+    <div class="p-4 border-b border-gray-100 bg-gray-50/50">
+      <div class="relative max-w-md">
+        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
+          </svg>
+        </span>
+        <input type="text" [(ngModel)]="searchQuery" (input)="loadPatients()" 
+               class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+               placeholder="Rechercher par Nom ou CIN...">
+      </div>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left">
+        <thead class="bg-gray-50 text-gray-600 text-sm uppercase font-semibold">
+          <tr>
+            <th class="px-6 py-4">ID Unique</th>
+            <th class="px-6 py-4">CIN</th>
+            <th class="px-6 py-4">Patient</th>
+            <th class="px-6 py-4 text-center">Régime CNAM</th>
+            <th class="px-6 py-4 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          <tr *ngFor="let p of patients" class="hover:bg-blue-50/30 transition-colors">
+            <td class="px-6 py-4 font-mono text-sm text-blue-600">{{ p.identifiantUnique }}</td>
+            <td class="px-6 py-4 text-gray-600">{{ p.cin }}</td>
+            <td class="px-6 py-4">
+              <div class="font-medium text-gray-800">{{ p.nom }} {{ p.prenom }}</div>
+              <div class="text-xs text-gray-400">{{ p.dateNaissance }}</div>
+            </td>
+            <td class="px-6 py-4 text-center">
+              <span [class]="p.regimeCNAM ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-500'" 
+                    class="px-3 py-1 rounded-full text-xs font-medium">
+                {{ p.regimeCNAM || 'Non spécifié' }}
+              </span>
+            </td>
+            <td class="px-6 py-4 text-right">
+              <button (click)="viewDetails(p)" class="text-blue-600 hover:text-blue-800 font-medium text-sm">Consulter</button>
+            </td>
+          </tr>
+          <tr *ngIf="patients.length === 0">
+            <td colspan="5" class="px-6 py-12 text-center text-gray-500">
+              Aucun patient trouvé.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Modal Détails Patient -->
+  <div *ngIf="showDetailsModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col animate-in zoom-in duration-200">
+      <!-- Header -->
+      <div class="px-8 py-4 border-b border-gray-100 flex justify-between items-center bg-slate-900 text-white">
+        <div>
+          <h3 class="text-xl font-bold">{{ selectedPatient?.nom }} {{ selectedPatient?.prenom }}</h3>
+          <p class="text-blue-400 font-mono text-xs">{{ selectedPatient?.identifiantUnique }}</p>
+        </div>
+        <button (click)="closeModal()" class="p-2 hover:bg-slate-800 rounded-full transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="flex border-b border-gray-100 bg-gray-50 px-8">
+        <button (click)="activeTab = 'INFO'" 
+                [class]="activeTab === 'INFO' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700'"
+                class="px-6 py-4 border-b-2 font-medium transition-all">Informations</button>
+        <button (click)="activeTab = 'DME'" 
+                [class]="activeTab === 'DME' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700'"
+                class="px-6 py-4 border-b-2 font-medium transition-all">Dossier Médical (DME)</button>
+        <button (click)="activeTab = 'FINANCE'" 
+                [class]="activeTab === 'FINANCE' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700'"
+                class="px-6 py-4 border-b-2 font-medium transition-all">Facturation</button>
+      </div>
+
+      <!-- Content -->
+      <div class="flex-1 overflow-y-auto p-8">
+        <!-- Tab: INFO -->
+        <div *ngIf="activeTab === 'INFO'" class="animate-in fade-in duration-200">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+            <div class="space-y-6">
+              <h4 class="text-sm font-bold text-gray-400 uppercase tracking-wider">État Civil</h4>
+              <div class="grid grid-cols-2 gap-y-4 text-sm">
+                <div class="text-gray-500">CIN:</div>
+                <div class="font-semibold text-gray-800">{{ selectedPatient?.cin }}</div>
+                <div class="text-gray-500">Né(e) le:</div>
+                <div class="font-semibold text-gray-800">{{ selectedPatient?.dateNaissance || 'Non renseignée' }}</div>
+                <div class="text-gray-500">Groupe Sanguin:</div>
+                <div class="font-semibold text-red-600">{{ selectedPatient?.groupeSanguin || 'Inconnu' }}</div>
+              </div>
+            </div>
+            <div class="space-y-6">
+              <h4 class="text-sm font-bold text-gray-400 uppercase tracking-wider">Couverture Sociale</h4>
+              <div class="grid grid-cols-2 gap-y-4 text-sm">
+                <div class="text-gray-500">Régime:</div>
+                <div>
+                  <span class="bg-blue-100 text-blue-700 px-2 py-1 rounded text-xs font-bold uppercase">
+                    {{ selectedPatient?.regimeCNAM }}
+                  </span>
+                </div>
+                <div class="text-gray-500">Identifiant Labes:</div>
+                <div class="font-semibold text-gray-800">{{ selectedPatient?.identifiantLabes || '-' }}</div>
+              </div>
+            </div>
+          </div>
+          <div class="mt-12 p-6 bg-orange-50 rounded-2xl border border-orange-100">
+            <h4 class="text-sm font-bold text-orange-800 uppercase tracking-wider mb-4">Alerte Médicale / Allergies</h4>
+            <p class="text-orange-900 font-medium">{{ selectedPatient?.allergies || 'Aucune allergie signalée.' }}</p>
+          </div>
+        </div>
+
+        <!-- Tab: DME -->
+        <div *ngIf="activeTab === 'DME'" class="animate-in fade-in duration-200">
+          <div class="flex justify-between items-center mb-6">
+            <h4 class="text-lg font-bold text-gray-800">Historique des Consultations</h4>
+            <button (click)="showConsultationForm = !showConsultationForm" 
+                    class="bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-bold hover:bg-blue-700 transition-all flex items-center gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+              </svg>
+              Nouvelle Consultation
+            </button>
+          </div>
+
+          <!-- Formulaire Consultation -->
+          <div *ngIf="showConsultationForm" class="bg-gray-50 rounded-2xl p-6 mb-8 border border-gray-200">
+            <h5 class="font-bold text-gray-700 mb-4">Enregistrer une consultation</h5>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+              <div class="space-y-1">
+                <label class="text-xs font-bold text-gray-500 uppercase">Médecin</label>
+                <select [(ngModel)]="newConsultation.doctorId" class="w-full p-2 border border-gray-300 rounded-lg text-sm">
+                  <option value="">-- Choisir --</option>
+                  <option *ngFor="let d of doctors" [value]="d.id">Dr. {{ d.nom }} {{ d.prenom }}</option>
+                </select>
+              </div>
+              <div class="space-y-1">
+                <label class="text-xs font-bold text-gray-500 uppercase">Poids (kg)</label>
+                <input type="number" [(ngModel)]="newConsultation.poids" class="w-full p-2 border border-gray-300 rounded-lg text-sm">
+              </div>
+              <div class="space-y-1">
+                <label class="text-xs font-bold text-gray-500 uppercase">Tension</label>
+                <input type="text" [(ngModel)]="newConsultation.tension" placeholder="ex: 12/8" class="w-full p-2 border border-gray-300 rounded-lg text-sm">
+              </div>
+            </div>
+            <div class="space-y-1 mb-4">
+              <label class="text-xs font-bold text-gray-500 uppercase">Observations</label>
+              <textarea [(ngModel)]="newConsultation.observations" rows="2" class="w-full p-2 border border-gray-300 rounded-lg text-sm"></textarea>
+            </div>
+            <div class="flex justify-end gap-2">
+              <button (click)="showConsultationForm = false" class="px-4 py-2 text-sm text-gray-500 font-bold hover:underline">Annuler</button>
+              <button (click)="saveConsultation()" class="bg-green-600 text-white px-6 py-2 rounded-lg text-sm font-bold hover:bg-green-700 transition-all">Enregistrer</button>
+            </div>
+          </div>
+
+          <!-- Liste Consultations -->
+          <div class="space-y-6">
+            <div *ngFor="let c of patientConsultations" class="border-l-4 border-blue-500 bg-white p-6 shadow-sm rounded-r-2xl border border-gray-100">
+              <div class="flex justify-between items-start mb-4">
+                <div>
+                  <div class="text-sm font-bold text-gray-800">{{ c.date | date:'dd MMMM yyyy à HH:mm' }}</div>
+                  <div class="text-xs text-blue-600">Médecin ID: {{ c.doctorId }}</div>
+                </div>
+                <div class="flex gap-4">
+                  <div class="text-center">
+                    <p class="text-[10px] text-gray-400 uppercase">Poids</p>
+                    <p class="text-xs font-bold">{{ c.poids }} kg</p>
+                  </div>
+                  <div class="text-center">
+                    <p class="text-[10px] text-gray-400 uppercase">Tension</p>
+                    <p class="text-xs font-bold">{{ c.tension }}</p>
+                  </div>
+                </div>
+              </div>
+              <div class="space-y-3">
+                <div>
+                  <p class="text-[10px] font-bold text-gray-400 uppercase">Observations</p>
+                  <p class="text-sm text-gray-700">{{ c.observations }}</p>
+                </div>
+                <div *ngIf="c.diagnostic">
+                  <p class="text-[10px] font-bold text-gray-400 uppercase">Diagnostic</p>
+                  <p class="text-sm font-semibold text-red-700">{{ c.diagnostic }}</p>
+                </div>
+              </div>
+            </div>
+            <div *ngIf="patientConsultations.length === 0" class="text-center py-12 text-gray-400 italic bg-gray-50 rounded-2xl">
+              Aucune consultation enregistrée.
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: FINANCE -->
+        <div *ngIf="activeTab === 'FINANCE'" class="animate-in fade-in duration-200">
+          <table class="w-full text-left">
+            <thead class="bg-gray-50 text-gray-600 uppercase text-xs font-bold">
+              <tr>
+                <th class="px-6 py-4">Date</th>
+                <th class="px-6 py-4">Montant</th>
+                <th class="px-6 py-4">Statut</th>
+                <th class="px-6 py-4 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+              <tr *ngFor="let inv of patientInvoices" class="hover:bg-gray-50">
+                <td class="px-6 py-4 text-sm">{{ inv.date | date:'dd/MM/yyyy' }}</td>
+                <td class="px-6 py-4 font-bold text-gray-800">{{ inv.montantTotal | number:'1.3-3' }} TND</td>
+                <td class="px-6 py-4">
+                  <span [class]="inv.statut === 'PAYE' ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'"
+                        class="px-3 py-1 rounded-full text-[10px] font-bold uppercase">
+                    {{ inv.statut }}
+                  </span>
+                </td>
+                <td class="px-6 py-4 text-right">
+                  <button class="text-blue-600 hover:underline font-medium text-sm">Facture PDF</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      
+      <!-- Footer -->
+      <div class="px-8 py-4 bg-gray-50 border-t border-gray-100 flex justify-end">
+        <button (click)="closeModal()" class="px-8 py-2 bg-slate-800 text-white rounded-xl hover:bg-slate-900 transition-all font-bold">
+          Fermer le Dossier
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

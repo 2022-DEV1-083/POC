@@ -1,0 +1,114 @@
+<div class="p-8 max-w-7xl mx-auto">
+  <div class="flex justify-between items-center mb-10">
+    <div>
+      <h1 class="text-3xl font-bold text-gray-800">Hospitalisation & Admissions</h1>
+      <p class="text-gray-500 mt-2">Gérez les admissions et l'occupation des chambres.</p>
+    </div>
+    <button (click)="showCreateForm = !showCreateForm"
+            [class]="showCreateForm ? 'bg-gray-500 hover:bg-gray-600' : 'bg-blue-600 hover:bg-blue-700'"
+            class="px-6 py-2 text-white rounded-xl shadow-lg transition-all flex items-center gap-2">
+      {{ showCreateForm ? 'Annuler' : 'Admettre Patient' }}
+    </button>
+  </div>
+
+  <!-- Formulaire d'admission -->
+  <div *ngIf="showCreateForm" class="bg-white rounded-2xl shadow-xl p-8 mb-10 border border-gray-100 animate-in slide-in-from-top duration-300">
+    <h3 class="text-xl font-bold mb-6 text-gray-700">Nouvelle Admission</h3>
+    <form (ngSubmit)="saveAdmission()" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="space-y-2">
+        <label class="text-sm font-medium text-gray-600">Patient</label>
+        <select [(ngModel)]="newAdmission.patientId" name="patientId" required
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+          <option value="">-- Choisir un patient --</option>
+          <option *ngFor="let p of patients" [value]="p.id">{{ p.nom }} {{ p.prenom }}</option>
+        </select>
+      </div>
+      <div class="space-y-2">
+        <label class="text-sm font-medium text-gray-600">Chambre Disponible</label>
+        <select [(ngModel)]="newAdmission.roomId" name="roomId" required
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+          <option value="">-- Choisir une chambre --</option>
+          <ng-container *ngFor="let r of rooms">
+            <option *ngIf="!r.occupee" [value]="r.id">Chambre {{ r.numero }} ({{ r.type }})</option>
+          </ng-container>
+        </select>
+      </div>
+      <div class="space-y-2">
+        <label class="text-sm font-medium text-gray-600">Motif d'admission</label>
+        <input [(ngModel)]="newAdmission.motif" name="motif"
+               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+               placeholder="Ex: Chirurgie, Observation...">
+      </div>
+      <div class="lg:col-span-3 flex justify-end pt-4">
+        <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-8 py-2 rounded-xl font-bold shadow-lg transition-all">
+          Confirmer l'Admission
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Liste des admissions actives -->
+  <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+    <div class="p-6 border-b border-gray-100 bg-gray-50/50">
+      <h3 class="font-bold text-gray-700 text-lg">Admissions en cours</h3>
+    </div>
+    <table class="w-full text-left">
+      <thead class="bg-gray-50 text-gray-600 uppercase text-xs font-bold">
+        <tr>
+          <th class="px-8 py-4">Date Entrée</th>
+          <th class="px-8 py-4">Chambre</th>
+          <th class="px-8 py-4">Patient</th>
+          <th class="px-8 py-4">Motif</th>
+          <th class="px-8 py-4 text-center">Statut</th>
+          <th class="px-8 py-4 text-right">Action</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100">
+        <tr *ngFor="let a of admissions" class="hover:bg-blue-50/30 transition-colors">
+          <td class="px-8 py-4">
+            <div class="font-bold text-gray-800">{{ a.dateEntree | date:'dd/MM/yyyy' }}</div>
+            <div class="text-xs text-gray-400">{{ a.dateEntree | date:'HH:mm' }}</div>
+          </td>
+          <td class="px-8 py-4">
+            <span class="px-3 py-1 bg-blue-100 text-blue-700 rounded-lg font-bold text-sm">
+              {{ getRoomNumber(a.roomId) }}
+            </span>
+          </td>
+          <td class="px-8 py-4">
+            <div class="font-bold text-gray-800">{{ getPatientName(a.patientId) }}</div>
+          </td>
+          <td class="px-8 py-4 text-gray-600 text-sm italic">{{ a.motif }}</td>
+          <td class="px-8 py-4 text-center">
+            <span class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-bold">
+              {{ a.statut }}
+            </span>
+          </td>
+          <td class="px-8 py-4 text-right">
+            <button class="text-red-600 hover:underline text-sm font-medium">Libérer</button>
+          </td>
+        </tr>
+        <tr *ngIf="admissions.length === 0">
+          <td colspan="6" class="px-8 py-20 text-center text-gray-400 italic">
+            Aucun patient hospitalisé actuellement.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Grille des chambres -->
+  <div class="mt-12">
+    <h3 class="text-2xl font-bold text-gray-800 mb-6">État des Chambres</h3>
+    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6">
+      <div *ngFor="let r of rooms" 
+           [class]="r.occupee ? 'border-red-200 bg-red-50' : 'border-green-200 bg-green-50'"
+           class="p-4 rounded-2xl border-2 flex flex-col items-center justify-center text-center shadow-sm">
+        <div [class]="r.occupee ? 'text-red-600' : 'text-green-600'" class="text-lg font-black mb-1">
+          #{{ r.numero }}
+        </div>
+        <div class="text-[10px] font-bold text-gray-500 uppercase tracking-tighter">{{ r.type }}</div>
+        <div [class]="r.occupee ? 'bg-red-600' : 'bg-green-600'" class="mt-3 w-3 h-3 rounded-full animate-pulse"></div>
+      </div>
+    </div>
+  </div>
+</div>

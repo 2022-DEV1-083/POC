@@ -7,4 +7,5 @@ import java.util.List;
 public interface RDVPort {
     RDV save(RDV rdv);
     List<RDV> findByDateBetween(LocalDateTime start, LocalDateTime end);
+    List<RDV> findAll();
 }

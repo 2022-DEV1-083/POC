@@ -1,0 +1,109 @@
+<div class="p-8 max-w-7xl mx-auto">
+  <div class="flex justify-between items-center mb-10">
+    <div>
+      <h1 class="text-3xl font-bold text-gray-800">Facturation</h1>
+      <p class="text-gray-500 mt-2">Gérez les factures et le suivi financier.</p>
+    </div>
+    <button (click)="showCreateForm = !showCreateForm"
+            [class]="showCreateForm ? 'bg-gray-500 hover:bg-gray-600' : 'bg-blue-600 hover:bg-blue-700'"
+            class="px-6 py-2 text-white rounded-xl shadow-lg transition-all flex items-center gap-2">
+      <svg *ngIf="!showCreateForm" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+        <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
+      </svg>
+      {{ showCreateForm ? 'Annuler' : 'Nouvelle Facture' }}
+    </button>
+  </div>
+
+  <!-- Formulaire de création -->
+  <div *ngIf="showCreateForm" class="bg-white rounded-2xl shadow-xl p-8 mb-10 border border-gray-100 animate-in slide-in-from-top duration-300">
+    <h3 class="text-xl font-bold mb-6 text-gray-700">Générer une nouvelle facture</h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+      <div class="space-y-4">
+        <label class="block text-sm font-medium text-gray-600">Sélectionner le Patient</label>
+        <select [(ngModel)]="newInvoice.patientId" 
+                class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all">
+          <option value="">-- Choisir un patient --</option>
+          <option *ngFor="let p of patients" [value]="p.id">
+            {{ p.nom }} {{ p.prenom }} (CIN: {{ p.cin }})
+          </option>
+        </select>
+      </div>
+      <div class="space-y-4">
+        <label class="block text-sm font-medium text-gray-600">Date de Facturation</label>
+        <input type="date" [(ngModel)]="newInvoice.date" 
+               class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all">
+      </div>
+    </div>
+
+    <!-- Détails de la facture -->
+    <div class="bg-gray-50 rounded-2xl p-6 mb-8">
+      <h4 class="font-bold text-gray-700 mb-4">Détails des actes / Produits</h4>
+      <div class="space-y-4 mb-4">
+        <div *ngFor="let det of newInvoice.details; let i = index" class="flex items-center gap-4 bg-white p-3 rounded-lg border border-gray-100">
+          <span class="flex-1 text-gray-700">{{ det.description }}</span>
+          <span class="font-bold text-blue-600">{{ det.montant | number:'1.3-3' }} TND</span>
+          <button (click)="removeDetail(i)" class="text-red-500 hover:text-red-700">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex gap-4">
+        <input type="text" [(ngModel)]="newDetail.description" placeholder="Description de l'acte"
+               class="flex-1 px-4 py-2 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500">
+        <input type="number" [(ngModel)]="newDetail.montant" placeholder="Montant"
+               class="w-32 px-4 py-2 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500">
+        <button (click)="addDetail()" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-lg font-medium transition-colors">
+          Ajouter
+        </button>
+      </div>
+    </div>
+
+    <div class="flex justify-between items-center">
+      <div class="text-2xl font-bold text-gray-800">
+        Total: <span class="text-blue-600">{{ newInvoice.montantTotal | number:'1.3-3' }} TND</span>
+      </div>
+      <button (click)="saveInvoice()" class="bg-green-600 hover:bg-green-700 text-white px-10 py-3 rounded-xl font-bold shadow-lg transition-all">
+        Enregistrer et Valider
+      </button>
+    </div>
+  </div>
+
+  <!-- Liste des factures -->
+  <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+    <table class="w-full text-left">
+      <thead class="bg-gray-50 text-gray-600 uppercase text-xs font-bold">
+        <tr>
+          <th class="px-8 py-4">Date</th>
+          <th class="px-8 py-4">Patient ID</th>
+          <th class="px-8 py-4">Montant Total</th>
+          <th class="px-8 py-4">Statut</th>
+          <th class="px-8 py-4 text-right">Action</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100">
+        <tr *ngFor="let inv of invoices" class="hover:bg-blue-50/30 transition-colors">
+          <td class="px-8 py-4 text-gray-600">{{ inv.date | date:'dd/MM/yyyy' }}</td>
+          <td class="px-8 py-4 font-mono text-sm text-blue-600">{{ inv.patientId }}</td>
+          <td class="px-8 py-4 font-bold text-gray-800">{{ inv.montantTotal | number:'1.3-3' }} TND</td>
+          <td class="px-8 py-4">
+            <span [class]="inv.statut === 'PAYE' ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'"
+                  class="px-3 py-1 rounded-full text-xs font-medium">
+              {{ inv.statut }}
+            </span>
+          </td>
+          <td class="px-8 py-4 text-right">
+            <button class="text-blue-600 hover:underline font-medium">Voir</button>
+          </td>
+        </tr>
+        <tr *ngIf="invoices.length === 0">
+          <td colspan="5" class="px-8 py-20 text-center text-gray-400 italic">
+            Aucune facture enregistrée dans le système.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

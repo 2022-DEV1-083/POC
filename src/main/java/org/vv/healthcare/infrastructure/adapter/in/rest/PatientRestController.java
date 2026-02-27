@@ -20,6 +20,10 @@ public class PatientRestController implements org.vv.healthcare.infrastructure.a
     @Override
     public ResponseEntity<org.vv.healthcare.infrastructure.adapter.in.rest.model.PagePatient> patientsGet(Integer page, Integer size, String sort, String query) {
         List<org.vv.healthcare.infrastructure.adapter.in.rest.model.Patient> patients = patientUseCase.getAllPatients().stream()
+                .filter(p -> query == null || query.isEmpty() || 
+                        (p.getNom() != null && p.getNom().toLowerCase().contains(query.toLowerCase())) || 
+                        (p.getPrenom() != null && p.getPrenom().toLowerCase().contains(query.toLowerCase())) ||
+                        (p.getCin() != null && p.getCin().contains(query)))
                 .map(this::toRestModel)
                 .toList();
         long total = patients.size();
@@ -38,6 +42,12 @@ public class PatientRestController implements org.vv.healthcare.infrastructure.a
         return ResponseEntity.status(HttpStatus.CREATED).body(toRestModel(saved));
     }
 
+    @Override
+    public ResponseEntity<org.vv.healthcare.infrastructure.adapter.in.rest.model.Patient> patientsIdGet(java.util.UUID id) {
+        Patient patient = patientUseCase.getPatientById(id);
+        return ResponseEntity.ok(toRestModel(patient));
+    }
+
     private Patient toDomain(org.vv.healthcare.infrastructure.adapter.in.rest.model.PatientInput input) {
         return Patient.builder()
                 .cin(input.getCin())
@@ -45,6 +55,9 @@ public class PatientRestController implements org.vv.healthcare.infrastructure.a
                 .prenom(input.getPrenom())
                 .dateNaissance(input.getDateNaissance())
                 .regimeCNAM(input.getRegimeCNAM())
+                .antecedents(input.getAntecedents())
+                .allergies(input.getAllergies())
+                .groupeSanguin(input.getGroupeSanguin())
                 .build();
     }
 
@@ -57,6 +70,10 @@ public class PatientRestController implements org.vv.healthcare.infrastructure.a
         p.setDateNaissance(patient.getDateNaissance());
         p.setRegimeCNAM(patient.getRegimeCNAM());
         p.setIdentifiantLabes(patient.getIdentifiantLabes());
+        p.setIdentifiantUnique(patient.getIdentifiantUnique());
+        p.setAntecedents(patient.getAntecedents());
+        p.setAllergies(patient.getAllergies());
+        p.setGroupeSanguin(patient.getGroupeSanguin());
         return p;
     }
 }

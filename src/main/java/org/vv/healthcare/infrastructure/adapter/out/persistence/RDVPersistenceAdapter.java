@@ -5,6 +5,7 @@ import org.vv.healthcare.domain.model.RDV;
 import org.vv.healthcare.domain.port.out.RDVPort;
 import org.vv.healthcare.infrastructure.adapter.out.persistence.entity.RDVEntity;
 import org.vv.healthcare.infrastructure.adapter.out.persistence.repository.RDVJpaRepository;
+import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
@@ -12,6 +13,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+@Primary
 @Component
 @RequiredArgsConstructor
 public class RDVPersistenceAdapter implements RDVPort {
@@ -30,6 +32,13 @@ public class RDVPersistenceAdapter implements RDVPort {
     @Override
     public List<RDV> findByDateBetween(LocalDateTime start, LocalDateTime end) {
         return repository.findByDateHeureBetween(start, end).stream()
+                .map(this::toDomain)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<RDV> findAll() {
+        return repository.findAll().stream()
                 .map(this::toDomain)
                 .collect(Collectors.toList());
     }

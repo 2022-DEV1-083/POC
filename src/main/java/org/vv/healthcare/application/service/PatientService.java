@@ -14,9 +14,13 @@ import java.util.UUID;
 public class PatientService implements PatientUseCase {
 
     private final PatientPort patientPort;
+    private final CodeGeneratorService codeGeneratorService;
 
     @Override
     public Patient createPatient(Patient patient) {
+        if (patient.getIdentifiantUnique() == null) {
+            patient.setIdentifiantUnique(codeGeneratorService.generatePatientCode());
+        }
         return patientPort.save(patient);
     }
 

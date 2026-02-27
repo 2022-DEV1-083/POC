@@ -36,4 +36,9 @@ public class InMemoryRDVAdapter implements RDVPort {
                 .filter(r -> !r.getDateHeure().isBefore(start) && !r.getDateHeure().isAfter(end))
                 .collect(Collectors.toList());
     }
+
+    @Override
+    public List<RDV> findAll() {
+        return store.values().stream().collect(Collectors.toList());
+    }
 }

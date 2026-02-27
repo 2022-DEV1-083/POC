@@ -16,4 +16,8 @@ public class Consultation {
     private String observations;
     private String diagnostic;
     private String prescriptionText;
+    private Double poids;
+    private String tension;
+    private Double temperature;
+    private Integer frequenceCardiaque;
 }

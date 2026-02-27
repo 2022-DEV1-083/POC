@@ -1,0 +1,4 @@
+.container { padding: 20px; }
+.data-table { width: 100%; border-collapse: collapse; background: white; }
+.data-table th, .data-table td { padding: 12px; border-bottom: 1px solid #eee; text-align: left; }
+.data-table th { background: #f8f9fa; font-weight: 600; }

@@ -16,4 +16,7 @@ public class Patient {
     private String identifiantLabes;
     private String regimeCNAM;
     private String identifiantUnique;
+    private String antecedents;
+    private String allergies;
+    private String groupeSanguin;
 }

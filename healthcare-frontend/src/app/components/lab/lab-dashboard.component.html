@@ -1,0 +1,135 @@
+<div class="p-8 max-w-7xl mx-auto">
+  <div class="flex justify-between items-center mb-10">
+    <div>
+      <h1 class="text-3xl font-bold text-gray-800">Laboratoire d'Analyses</h1>
+      <p class="text-gray-500 mt-2">Suivi des demandes d'analyses et saisie des résultats.</p>
+    </div>
+    <button (click)="showRequestForm = !showRequestForm"
+            [class]="showRequestForm ? 'bg-gray-500' : 'bg-purple-600'"
+            class="px-6 py-2 text-white rounded-xl shadow-lg transition-all flex items-center gap-2">
+      {{ showRequestForm ? 'Annuler' : 'Nouvelle Demande' }}
+    </button>
+  </div>
+
+  <!-- Formulaire de demande -->
+  <div *ngIf="showRequestForm" class="bg-white rounded-2xl shadow-xl p-8 mb-10 border border-purple-100 animate-in slide-in-from-top duration-300">
+    <h3 class="text-xl font-bold mb-6 text-gray-700">Prescrire une analyse</h3>
+    <form (ngSubmit)="saveRequest()" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="space-y-2">
+        <label class="text-sm font-medium text-gray-600">Patient</label>
+        <select [(ngModel)]="newRequest.patientId" name="patientId" required
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none">
+          <option value="">-- Choisir --</option>
+          <option *ngFor="let p of patients" [value]="p.id">{{ p.nom }} {{ p.prenom }}</option>
+        </select>
+      </div>
+      <div class="space-y-2">
+        <label class="text-sm font-medium text-gray-600">Médecin Prescripteur</label>
+        <select [(ngModel)]="newRequest.doctorId" name="doctorId" required
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none">
+          <option value="">-- Choisir --</option>
+          <option *ngFor="let d of doctors" [value]="d.id">Dr. {{ d.nom }} {{ d.prenom }}</option>
+        </select>
+      </div>
+      <div class="space-y-2">
+        <label class="text-sm font-medium text-gray-600">Type d'Analyse</label>
+        <input [(ngModel)]="newRequest.typeAnalyse" name="typeAnalyse" required
+               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
+               placeholder="Ex: NFS, Glycémie, Cholestérol...">
+      </div>
+      <div class="lg:col-span-3 flex justify-end pt-4">
+        <button type="submit" class="bg-purple-600 hover:bg-purple-700 text-white px-8 py-2 rounded-xl font-bold shadow-lg transition-all">
+          Envoyer au Laboratoire
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Liste des analyses -->
+  <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+    <table class="w-full text-left">
+      <thead class="bg-gray-50 text-gray-600 uppercase text-xs font-bold">
+        <tr>
+          <th class="px-8 py-4">Date Demande</th>
+          <th class="px-8 py-4">Patient</th>
+          <th class="px-8 py-4">Analyse</th>
+          <th class="px-8 py-4">Résultat</th>
+          <th class="px-8 py-4 text-center">Statut</th>
+          <th class="px-8 py-4 text-right">Action</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100">
+        <tr *ngFor="let a of analyses" class="hover:bg-purple-50/30 transition-colors">
+          <td class="px-8 py-4 text-sm text-gray-600">
+            {{ a.dateDemande | date:'dd/MM/yyyy HH:mm' }}
+          </td>
+          <td class="px-8 py-4 font-bold text-gray-800">
+            {{ getPatientName(a.patientId) }}
+          </td>
+          <td class="px-8 py-4 text-purple-700 font-medium">
+            {{ a.typeAnalyse }}
+          </td>
+          <td class="px-8 py-4">
+            <div *ngIf="a.resultat" class="text-sm">
+              <span class="font-bold text-gray-900">{{ a.resultat }}</span> 
+              <span class="text-gray-500 ml-1">{{ a.unite }}</span>
+              <div class="text-[10px] text-gray-400">Réf: {{ a.valeursReference }}</div>
+            </div>
+            <span *ngIf="!a.resultat" class="text-gray-400 italic text-xs">En attente...</span>
+          </td>
+          <td class="px-8 py-4 text-center">
+            <span [class]="a.statut === 'TERMINE' ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'"
+                  class="px-3 py-1 rounded-full text-[10px] font-bold">
+              {{ a.statut }}
+            </span>
+          </td>
+          <td class="px-8 py-4 text-right">
+            <button *ngIf="a.statut !== 'TERMINE'" (click)="openResultModal(a)"
+                    class="text-blue-600 hover:underline text-sm font-medium">Saisir Résultat</button>
+            <button *ngIf="a.statut === 'TERMINE'" class="text-gray-400 hover:text-gray-600">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+              </svg>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Modal Saisie Résultats -->
+  <div *ngIf="selectedAnalysis" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-8 animate-in zoom-in duration-200">
+      <h3 class="text-2xl font-bold text-gray-800 mb-6">Saisie des résultats</h3>
+      <div class="mb-6 p-4 bg-purple-50 rounded-xl">
+        <div class="text-xs text-purple-600 font-bold uppercase">Analyse prescrite</div>
+        <div class="text-lg font-black text-purple-900">{{ selectedAnalysis.typeAnalyse }}</div>
+        <div class="text-sm text-purple-700 mt-1">Patient: {{ getPatientName(selectedAnalysis.patientId) }}</div>
+      </div>
+      
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-bold text-gray-600 mb-1">Valeur mesurée</label>
+          <input [(ngModel)]="resultForm.resultat" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 outline-none">
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-bold text-gray-600 mb-1">Unité</label>
+            <input [(ngModel)]="resultForm.unite" placeholder="ex: g/L, UI/L" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 outline-none">
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-gray-600 mb-1">Valeurs Réf.</label>
+            <input [(ngModel)]="resultForm.reference" placeholder="ex: [0.7 - 1.10]" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 outline-none">
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-4 mt-10">
+        <button (click)="selectedAnalysis = null" class="px-6 py-2 text-gray-500 font-bold hover:underline">Annuler</button>
+        <button (click)="saveResults()" class="bg-purple-600 hover:bg-purple-700 text-white px-10 py-2 rounded-xl font-bold shadow-lg transition-all">
+          Valider et Clôturer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

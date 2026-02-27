@@ -31,4 +31,9 @@ public class RDVService implements RDVUseCase {
         LocalDateTime end = date.atTime(LocalTime.MAX);
         return rdvPort.findByDateBetween(start, end);
     }
+
+    @Override
+    public List<RDV> getAllRDVs() {
+        return rdvPort.findAll();
+    }
 }

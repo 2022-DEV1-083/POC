@@ -31,3 +31,7 @@ build/
 
 ### VS Code ###
 .vscode/
+/healthcare-frontend/node_modules/
+/healthcare-frontend/.angular/
+/healthcare-frontend/dist/
+/.output.txt

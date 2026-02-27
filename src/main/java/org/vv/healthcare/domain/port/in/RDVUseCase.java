@@ -7,4 +7,5 @@ import java.util.List;
 public interface RDVUseCase {
     RDV createRDV(RDV rdv);
     List<RDV> getRDVsByDate(LocalDate date);
+    List<RDV> getAllRDVs();
 }

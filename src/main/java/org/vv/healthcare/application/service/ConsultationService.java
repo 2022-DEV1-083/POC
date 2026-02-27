@@ -20,15 +20,10 @@ public class ConsultationService implements ConsultationUseCase {
     @Override
     public Consultation create(Consultation consultation) {
         if (consultation.getId() == null) {
-            consultation = Consultation.builder()
-                    .id(UUID.randomUUID())
-                    .patientId(consultation.getPatientId())
-                    .doctorId(consultation.getDoctorId())
-                    .date(consultation.getDate())
-                    .observations(consultation.getObservations())
-                    .diagnostic(consultation.getDiagnostic())
-                    .prescriptionText(consultation.getPrescriptionText())
-                    .build();
+            consultation.setId(UUID.randomUUID());
+        }
+        if (consultation.getDate() == null) {
+            consultation.setDate(java.time.LocalDateTime.now());
         }
         return port.save(consultation);
     }

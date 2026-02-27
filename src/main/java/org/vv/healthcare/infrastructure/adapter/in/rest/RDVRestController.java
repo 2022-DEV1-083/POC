@@ -21,7 +21,14 @@ public class RDVRestController implements org.vv.healthcare.infrastructure.adapt
 
     @Override
     public ResponseEntity<org.vv.healthcare.infrastructure.adapter.in.rest.model.PageRDV> rdvGet(LocalDate date, Integer page, Integer size) {
-        List<org.vv.healthcare.infrastructure.adapter.in.rest.model.RDV> rdvs = rdvUseCase.getRDVsByDate(date).stream()
+        List<RDV> domainRdvs;
+        if (date != null) {
+            domainRdvs = rdvUseCase.getRDVsByDate(date);
+        } else {
+            domainRdvs = rdvUseCase.getAllRDVs();
+        }
+        
+        List<org.vv.healthcare.infrastructure.adapter.in.rest.model.RDV> rdvs = domainRdvs.stream()
                 .map(this::toRestModel)
                 .toList();
         

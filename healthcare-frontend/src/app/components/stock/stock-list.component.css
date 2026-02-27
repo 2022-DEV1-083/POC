@@ -1,0 +1,8 @@
+.container { padding: 20px; }
+.card { background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 20px; }
+.data-table { width: 100%; border-collapse: collapse; background: white; }
+.data-table th, .data-table td { padding: 12px; border-bottom: 1px solid #eee; text-align: left; }
+.alert { background-color: #fff5f5; }
+.badge { padding: 5px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; }
+.badge-danger { background: #fee2e2; color: #dc2626; }
+.badge-success { background: #dcfce7; color: #16a34a; }
